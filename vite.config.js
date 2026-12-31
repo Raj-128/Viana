@@ -8,6 +8,26 @@ import { legacyDetailPreviewsPlugin } from './server/legacy-detail-previews.js';
 
 import { securityHeaders, contentSecurityPolicy } from './server/security-headers.js';
 
+// Keep the homepage reset and navigation cards available even if the shared
+// stylesheet fails to load. Replace its link in place to preserve cascade order.
+const homeStyles = {
+  name: 'home-critical-styles',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, { path, bundle }) {
+      if (path !== '/index.html' || !bundle) return;
+      return html.replace(/<link\b[^>]*\bhref="\.\/([^"]+\.css)"[^>]*>/g, (link, file) => {
+        const css = bundle[file]?.source;
+        if (typeof css !== 'string' || !css.includes('.home-next-grid')) return link;
+        // Relative asset URLs would resolve differently inside the document.
+        if (/url\(|@import|<\/style/i.test(css)) return link;
+        return `<style data-home-layout>${css}</style>`;
+      });
+    },
+  },
+};
+
 export default defineConfig(({ command }) => ({
   base: "./",
   cacheDir: "node_modules/.vite-viana",
@@ -20,7 +40,7 @@ export default defineConfig(({ command }) => ({
     fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.private/**", "**/.gsd/evidence/**", "**/server/**", "**/wallpapers/optimized/**", "**/wallpapers/*.jpeg"] },
   },
   preview: { headers: securityHeaders() },
-  plugins: [devServerStatusPlugin(), wallpaperCataloguePlugin(), modelCataloguePlugin(), legacyDetailPreviewsPlugin(), apiPlugin(), {
+  plugins: [homeStyles, devServerStatusPlugin(), wallpaperCataloguePlugin(), modelCataloguePlugin(), legacyDetailPreviewsPlugin(), apiPlugin(), {
     name: "baseline-security-meta",
     transformIndexHtml() {
       return [

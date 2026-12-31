@@ -14,7 +14,8 @@ const previewProfile = 'mozjpeg-78-detail-76-card-v1';
 // Keep the landing page independent of the full browsing catalogue. The
 // generated snapshot is also committed for deployments without private files.
 async function writeFeaturedCatalogue(generated, code) {
-  const lines = code.split('\n');
+  // Strip CR before removing trailing commas, or each CRLF row adds an array hole.
+  const lines = code.split(/\r?\n/);
   const rows = lines.filter(line => line.startsWith('{...'));
   const selected = [...new Set([...rows.slice(0, 6), ...rows.filter(row => row.includes('heroCover:'))])];
   const references = new Set(selected.flatMap(row => row.match(/\b(?:image|hero)\d+\b/g) || []));

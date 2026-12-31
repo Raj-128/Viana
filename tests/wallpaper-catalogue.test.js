@@ -43,7 +43,7 @@ test('a fresh checkout preserves its public snapshot without private source file
   try {
     await mkdir(resolve(root, 'src/generated'), { recursive: true });
     const file = resolve(root, 'src/generated/wallpaper-catalogue.js');
-    const snapshot = 'export default [{cover:image0}];';
+    const snapshot = 'export default [\r\n{...{"id":"first"}},\r\n{...{"id":"second"}}\r\n];\r\n';
     await writeFile(file, snapshot);
     const modelFolder = resolve(root, 'src/assets/images/3D FILE/fbx obj');
     await mkdir(modelFolder, { recursive: true });
@@ -56,6 +56,9 @@ test('a fresh checkout preserves its public snapshot without private source file
     const result = await generateWallpaperCatalogue(root);
     assert.equal(result.snapshot, true);
     assert.equal(await readFile(file, 'utf8'), snapshot);
+    const featured = await readFile(resolve(root, 'src/generated/wallpaper-featured.js'), 'utf8');
+    const entries = (await import('data:text/javascript,' + encodeURIComponent(featured))).default;
+    assert.deepEqual(entries.map(entry => entry.id), ['first', 'second']);
     assert.equal((await generateWallpaperCatalogue(root)).snapshot, true);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
