@@ -1,0 +1,118 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Vicky Rana — Graphic Designer & 3D Visualizer</title>
+<meta name="description" content="Selected mural designs and 3D artwork by Vicky Rana, founder of Studio Viana in Surat, India.">
+<link rel="stylesheet" href="style.css">
+<header><a class="logo" href="#">VR<span>.</span></a><nav><a href="#work">Work</a><a href="#lab">Studio</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="pill" href="#contact">Let’s talk <b>↗</b></a></header>
+<main>
+<section class="hero">
+<div class="intro">
+<div class="label"><i></i> Graphic designer & 3D visualizer</div>
+<h1><em>VICKY</em> <em>RANA<span>.</span></em></h1>
+<p class="bio">Founder of Studio Viana in Surat, India. I create visual identities, custom murals and 3D scenes.</p><div class="actions"><a class="pill" href="#work">View my work <b>↓</b></a><a class="link" href="https://www.behance.net/vickyrana8">Behance ↗</a></div>
+</div>
+<div class="art">
+<svg viewBox="0 0 600 600" role="img" aria-label="Vicky Rana in a black suit">
+<defs>
+<clipPath id="cut"><path d="M0 600V503L81 476 172 439Q202 422 218 397L214 352Q204 335 197 305Q158 322 158 277Q154 225 176 232L174 208Q149 156 177 122L209 86 243 55Q283 33 330 47Q360 50 391 88Q422 108 413 154Q426 169 412 208L409 236Q436 217 421 286Q419 318 391 306Q387 332 376 353L379 398L384 395Q403 429 446 439L600 490V600Z"/></clipPath>
+
+</defs>
+<circle cx="311" cy="389" r="245" fill="var(--orange)"/>
+<g transform="translate(47 66) scale(.89)" clip-path="url(#cut)"><image href="assets/vicky-rana.webp" width="600" height="600"/></g>
+<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path transform="translate(50 -14) scale(.73)" d="M12 99C21 177 130 181 130 131C130 90 49 139 193 203M172 171L195 204 155 202"/>
+<path stroke="var(--orange)" stroke-width="8" d="M458 82L482 30M477 99L535 65M490 119L538 115"/>
+</g>
+</svg>
+<svg class="badge" viewBox="0 0 160 160" aria-hidden="true">
+<circle cx="80" cy="80" r="78"/><path id="ring" fill="none" d="M80 80m-55 0a55 55 0 1 1 110 0a55 55 0 1 1-110 0"/>
+<text fill="white" font-size="13" font-weight="bold" letter-spacing="2"><textPath href="#ring" textLength="343">SURAT, INDIA • SURAT, INDIA • </textPath></text>
+<path stroke="var(--orange)" stroke-width="14" d="M80 40V120M40 80H120M52 52L108 108M52 108L108 52"/>
+</svg>
+</div></section>
+<div class="strip"><div>Graphic Design <span>✳</span> 3D Visualization <span>✳</span> Digital Art <span>✳</span> Wallpaper Design <span>✳</span> </div><button class="motion" aria-label="Pause motion">Ⅱ</button></div>
+<section id="feature" aria-label="Featured 3D work">
+<div class="eyebrow">01 / Inside the render</div>
+<div class="spread"><button class="scene" aria-label="Open featured project"><img alt=""></button>
+<article><small id="counter"></small><h2 id="sceneTitle" aria-live="polite"></h2>
+<p id="note"></p><small id="paletteLabel" aria-live="polite"></small>
+<div id="palette"></div><div class="controls"><button aria-label="Previous render">←</button><button aria-label="Next render">→</button></div></article></div>
+</section>
+<section id="work"><div class="eyebrow">02 / Project archive</div><h2>Selected work<span>.</span></h2>
+<div class="filters"><button aria-pressed="true">All</button><button aria-pressed="false">3D</button><button aria-pressed="false">Wallpapers</button></div>
+<div class="grid"></div></section>
+
+<section id="lab">
+<div class="desk">
+<div class="eyebrow">03 / Interactive poster studio</div>
+<h2>Make it <br>yours<span>.</span></h2>
+<p>Turn one of my renders into a print. Give it a title, pick a typeface and choose your ink.</p>
+<label for="headline">Poster title</label>
+<input id="headline" value="FORM" maxlength="14" autocomplete="off">
+<label for="artwork">Artwork</label>
+<select id="artwork"><option>Canyon Void</option><option>Lunar Console</option><option>Petal Lamp</option><option>Playroom</option></select>
+<fieldset><legend>Typeface</legend><button>Bold</button><button>Serif</button><button>Mono</button></fieldset>
+<fieldset class="inks-choice"><legend>Paper color</legend><button aria-label="Tangerine"></button><button aria-label="Lime"></button><button aria-label="Lilac"></button><button aria-label="Ivory"></button><button aria-label="Sky"></button></fieldset>
+<div class="buttons"><button class="pill" id="save" disabled>Save PNG ↓</button><button id="shuffle">Shuffle ↻</button></div>
+<small id="feedback" role="status"></small>
+</div>
+<div class="print"><canvas width="1080" height="1350" aria-label="Live poster preview"></canvas></div>
+</section><section id="services">
+<div class="eyebrow">04 / Services</div><h2>What I do<span>.</span></h2>
+<details open name="service"><summary>Graphic &amp; brand design</summary><p>I build visual identities around a wordmark, a type system and a color palette. I carry those choices through to digital graphics, printed materials and brand guides.</p></details>
+<details name="service"><summary>Custom wall murals</summary><p>Send a photo and the wall dimensions. I’ll plan where the artwork meets furniture, openings and light, then size the print for your wall. Studio Viana offers five paper finishes and ships across India.</p></details>
+<details name="service"><summary>3D visualization</summary><p>I create product stills, lighting studies and full room views. A sketch or reference image helps me understand the scene. The number of angles and the level of detail shape the quote.</p></details>
+<details name="service"><summary>Interior design</summary><p>For homes and commercial spaces, I develop layouts, choose materials and document the design. A floor plan and a few notes about how you use the room are a good starting point.</p></details>
+</section>
+<section id="about">
+<div><div class="eyebrow">05 / About me</div><h2>Hi, I’m<br>Vicky<span>.</span></h2>
+<div class="stats"><div>50+<small>Installations</small></div><div>3+<small>Years in studio</small></div></div></div>
+<article><p>I started <a href="https://studioviana.in">Studio Viana ↗</a> in Surat with floral wallpapers for local homes. When I design a mural, I think about what will sit in front of it. A branch that looks perfect on screen can disappear behind a headboard.</p>
+<p>Today I bring that attention to scale and light into my graphics, custom murals and 3D scenes.</p>
+<ol><li><b>2023</b>Founded Studio Viana in Surat</li><li><b>2024</b><a href="https://stock.adobe.com/in/contributor/212160808/viana2-o">Verified Adobe Stock contributor ↗</a></li><li><b>2025</b>Expanded into large-format custom murals</li><li><b>2026</b>Added 3D interiors and launched my Behance collection</li></ol></article>
+</section>
+
+</main>
+<footer id="contact">
+  <div class="eyebrow">06 / Contact</div>
+  <div class="contact-grid">
+    <div><h2>Let’s talk<span>.</span></h2>
+      <p>Have a project in mind? Tell me about your idea, timeline and budget. Feel free to include sketches or references.</p>
+      <small>Vicky Rana &nbsp; / &nbsp; Surat, India</small>
+    </div>
+    <div class="channels">
+      <div><small>Email me</small><a href="mailto:hello@studioviana.in">hello@studioviana.in ↗</a>
+      <button id="copyEmail" aria-live="polite">Copy</button></div>
+      <div><small>Call the studio</small><a href="tel:+919737711570">+91 97377 11570 ↗</a></div>
+    </div>
+  </div>
+  <a class="visit" href="https://studioviana.in/" target="_blank" rel="noopener">
+    <div><small>More work at Studio Viana</small>
+    <strong>studioviana.in ↗</strong>
+    <p>Visit the studio website for the full wallpaper collection, 3D projects and custom design services.</p></div>
+    <div class="samples" aria-hidden="true"><img src="assets/0.webp" alt=""><img src="assets/three-d-playroom.webp" alt=""><img src="assets/three-d-petal-lamp.webp" alt=""></div>
+  </a>
+  <div class="credits">
+    <small>© Vicky Rana</small>
+    <a href="https://www.instagram.com/studio_viana_01" target="_blank" rel="noopener">Instagram ↗</a>
+    <a href="https://www.behance.net/vickyrana8" target="_blank" rel="noopener">Behance ↗</a>
+    <a href="#">Back to top ↑</a>
+  </div>
+</footer>
+<dialog aria-label="Project viewer"><button aria-label="Close">×</button><img alt=""><div><button aria-label="Previous">←</button><strong aria-live="polite"></strong><button aria-label="Next">→</button></div><p class="caption"></p></dialog>
+<script src="gallery.js"></script>
+<script src="entrance.js"></script><script defer src="prints.js"></script><script defer src="studio.js"></script></html>
+
+
+
+
+
+
+
+
+
