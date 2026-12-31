@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { selectHeroDesigns } from "../src/js/hero-designs.js";
 
 const themeSource = readFileSync(new URL("../src/js/site-mode.js", import.meta.url), "utf8")
   .replace(/^import .*;\r?\n/gm, "").replaceAll("export ", "");
@@ -70,6 +71,7 @@ test("work carousel switches clean thumbnails and matching detail IDs together",
   const slide = { dataset: {}, querySelector: selector => parts[selector] };
   const branded = [];
   const context = {
+    selectHeroDesigns,
     brandDesignImage: (container, project) => branded.push([container, project.id]),
     projects: [
       { id: "wall", title: "Wallpaper", workType: "wallpaper", heroCover: "clean.jpg", thumbnail: "clean.jpg", cover: "watermarked.jpg" },

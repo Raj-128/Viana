@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="./src/css/studio-system.css">
   <script type="module" src="./src/js/motion-policy.js"></script>
 </head>
-<body data-auth-protected>
+<body>
 
   <header class="site-header">
     <div class="container header-inner">
@@ -186,7 +186,7 @@
             <input id="filter-search" type="search" placeholder="Search Studio Viana designs, styles or themes">
           </label>
           <input id="visual-search-file" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a room or inspiration photo">
-          <button id="visual-search-button" class="studio-lens-button" type="button" aria-label="Search by image" title="Search by image">
+          <button id="visual-search-button" class="studio-lens-button" type="button" aria-label="Find similar wallpapers by photo" title="Search Viana wallpapers by photo">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 8.5h3l1.4-2h7.2l1.4 2h3v10H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.4" r="3.2" stroke="currentColor" stroke-width="1.6"/><path d="M7 3.8v2.1M4.8 5.9h2.1M17 18.1v2.1m-1-1h2.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
           </button>
         </div>
@@ -194,20 +194,21 @@
           <select id="catalogue-sort">
             <option value="featured">Featured</option>
             <option value="newest">Newest</option>
-            <option value="az">Name: A?Z</option>
-            <option value="za">Name: Z?A</option>
+            <option value="az">Name: A–Z</option>
+            <option value="za">Name: Z–A</option>
           </select>
         </label>
       </div>
       <div class="studio-search-note">
         <p id="visual-search-status" role="status" aria-live="polite">Search the Studio Viana collection by name or by image.</p>
-        <p class="visual-search-privacy">Photo search is limited to our wallpaper catalogue; uploaded photos are not saved by Studio Viana. <a href="privacy.html">Privacy details</a></p>
+        <p class="visual-search-privacy">Photo search matches only our wallpapers. Your photo stays on this device. <a href="privacy.html">Privacy details</a></p>
       </div>
       <section id="visual-search-results" class="visual-search-results" aria-labelledby="visual-search-title" hidden>
-        <h3 id="visual-search-title">Closest designs in the Studio Viana collection</h3>
+        <h3 id="visual-search-title">Similar wallpapers</h3>
+        <button type="button" class="text-link" id="clear-photo">Clear photo results ×</button>
         <div id="visual-search-grid" class="work-grid"></div>
       </section>
-      <p id="work-count" class="shop-count" role="status" aria-live="polite">Loading designs?</p>
+      <p id="work-count" class="shop-count" role="status" aria-live="polite">Loading designs…</p>
       <div class="shop-suggestions">
         <p>Explore styles</p>
         <div id="catalogue-suggestions" class="shop-chips"></div>

@@ -25,7 +25,7 @@ if (hero) {
     // Nine cards on each wallpaper rail restores the original continuous
     // corridor; five per side left visible gaps between projected cards.
     const limit = corridor ? (mode === '3d' ? 6 : 18) : 3;
-    const designs = mode === '3d' ? selectRecentModels(projects, limit) : selectHeroDesigns(projects.filter(project => project.heroCover), limit);
+    const designs = mode === '3d' ? selectRecentModels(projects, limit) : selectHeroDesigns(projects.filter(project => project.heroCover || project.id.startsWith('local-')), limit);
     stage.style.setProperty('--stream-count', String(designs.length));
     designs.forEach((design, index) => {
       const slot = document.createElement('div');

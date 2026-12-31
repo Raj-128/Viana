@@ -17,7 +17,16 @@ async function writeFeaturedCatalogue(generated, code) {
   // Strip CR before removing trailing commas, or each CRLF row adds an array hole.
   const lines = code.split(/\r?\n/);
   const rows = lines.filter(line => line.startsWith('{...'));
-  const selected = [...new Set([...rows.slice(0, 6), ...rows.filter(row => row.includes('heroCover:'))])];
+  // Older snapshots flag multiple colors of the same design as hero images.
+  // Recompute the selection from the metadata without executing generated JS.
+  const candidates = rows.flatMap(row => {
+    const end = row.indexOf(',thumbnail:');
+    if (end < 0) return [];
+    const metadata = JSON.parse(row.slice(4, end));
+    return [{ ...metadata, row, cover: row.match(/,cover:(image\d+)/)?.[1] ?? metadata.id }];
+  });
+  const hero = selectHeroDesigns(candidates);
+  const selected = [...new Set([...rows.slice(0, 6), ...hero.map(item => item.row)])];
   const references = new Set(selected.flatMap(row => row.match(/\b(?:image|hero)\d+\b/g) || []));
   const imports = lines.filter(line => line.startsWith('const ') && references.has(line.split(' ')[1]));
   const featured = `${imports.join('\n')}\nexport default [\n${selected.map(row => row.replace(/,$/, '')).join(',\n')}\n];\n`;

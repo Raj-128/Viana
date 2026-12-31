@@ -1,10 +1,11 @@
 import { projects } from "./projects.js";
+import { showColors } from "./colorways.js";
 import { brandDesignImage } from './design-branding.js';
 import { renderModelFileCard } from './model-file-card.js';
 import { addToCart, renderCommerce, downloadDesign } from "./commerce.js";
 import { createCommerceStore } from "./commerce-store.js";
 
-export function initWallpaperViewer() {
+export function initWallpaperViewer(colors) {
   const store = createCommerceStore({ getItem: (key) => localStorage.getItem(key) }, projects);
   const dialog = document.createElement("dialog");
   dialog.className = "wallpaper-viewer";
@@ -27,6 +28,7 @@ export function initWallpaperViewer() {
     </div>
     <aside class="model-file-card" aria-label="Model file details" hidden></aside>
     </div>
+    <div class="wallpaper-colors" hidden></div>
     <footer class="wallpaper-viewer-footer">
       <p class="wallpaper-viewer-caption">Viana Studio</p>
       <div class="catalogue-actions">
@@ -40,10 +42,15 @@ export function initWallpaperViewer() {
       </div>
     </footer>`;
   document.body.append(dialog);
-  let designs = [], index = 0, pointer = null;
+  let designs = [], cards = [], index = 0, pointer = null;
   const show = (nextIndex) => {
     index = (nextIndex + designs.length) % designs.length;
     const project = designs[index];
+    showColors(dialog.querySelector('.wallpaper-colors'), colors, project, next => {
+      cards[index].querySelector('[data-color="' + next.id + '"]')?.click();
+      designs[index] = next;
+      show(index);
+    });
     const image = dialog.querySelector("img");
     image.src = project.cover;
     image.alt = project.title;
@@ -69,7 +76,8 @@ export function initWallpaperViewer() {
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-preview-design]");
     if (!button) return;
-    designs = [...document.querySelectorAll("#work-grid [data-preview-design]")].map((card) => projects.find((project) => project.id === card.dataset.previewDesign)).filter(Boolean);
+    cards = [...button.closest('.work-grid').querySelectorAll('.work-card')];
+    designs = cards.map(card => projects.find(project => project.id === card.querySelector('[data-preview-design]').dataset.previewDesign));
     index = designs.findIndex((project) => project.id === button.dataset.previewDesign);
     if (index < 0) return;
     show(index);

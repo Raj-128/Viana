@@ -32,7 +32,7 @@ export function filterCatalogue(projects, selected = {}, query = "", sort = "fea
   return result;
 }
 
-export function initCatalogueFilters(onChange) {
+export function initCatalogueFilters(onChange, colors) {
   const facets = document.getElementById("catalogue-facets");
   if (!facets) return null;
   const suggestions = document.getElementById("catalogue-suggestions");
@@ -83,7 +83,8 @@ export function initCatalogueFilters(onChange) {
       if (facetQueries[key]) label.hidden ||= !labelFor(key, value).toLowerCase().includes(facetQueries[key].trim().toLowerCase());
       input.checked = selected[key].has(value);
       const other = { ...selected, [key]: new Set([value]) };
-      const available = filterCatalogue(collection, other, search.value).length;
+      const matching = filterCatalogue(collection, other, search.value);
+      const available = colors && mode === 'wallpaper' ? new Set(matching.map(colors.key)).size : matching.length;
       count.textContent = String(available);
       const spatialOption = mode === "3d" && (key === "collection" || (key === "category" && (
         (selected.collection.has("interior") && interiorCategories.includes(value)) ||

@@ -9,11 +9,11 @@ import { MODE_KEY, readStudioMode, applyStudioTheme } from "./site-mode.js";
 import { estimateDimensions } from "./estimate-dimensions.js";
 import { updateModeContent } from "./mode-content.js";
 import { initCatalogueFilters } from "./catalogue-filters.js";
+import { createColorways, showColors } from "./colorways.js";
 import { shopFormats, filterShopProjects } from "./shop-catalogue.js";
 import { hasDirectModelDownload } from './direct-model-downloads.js';
 import { initCommerce, renderCommerce, addToCart, openCommerce, downloadDesign } from "./commerce.js";
 import { filterCommerceEntries } from './commerce-mode.js';
-import { fetchApi } from './api-config.js';
 
 import { initWallpaperViewer } from "./wallpaper-viewer.js";
 import { initMediaDeterrents, isArtworkTarget, addViewerWatermarks } from "./media-deterrents.js";
@@ -351,6 +351,10 @@ function animateCards(cards) {
 }
 
 function getPageMode() {
+  if (new URLSearchParams(location.search).get('mode') === 'wallpaper') {
+    try { localStorage.setItem(MODE_KEY, 'wallpaper'); } catch { /* Storage is optional. */ }
+    return 'wallpaper';
+  }
   if (new URLSearchParams(window.location.search).get('mode') === '3d' || shopFormats.some((item) => item.id === new URLSearchParams(window.location.search).get("format"))) {
     try { localStorage.setItem(MODE_KEY, "3d"); } catch { /* Theme still works without storage. */ }
     return "3d";
@@ -408,13 +412,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   }
   function catalogueProjects(mode) {
-    const list = getProjectsByMode(mode);
+    const list = getProjectsByMode(mode).filter(p => p.id !== 'stone-bloom-signature');
     return selectedFormat && mode === "3d" ? filterShopProjects(list, { format: selectedFormat.id }) : list;
   }
   const homeCollections = document.getElementById("home-collections");
   const searchInput = document.getElementById("filter-search");
   const clearBtn = document.getElementById("clear-filters");
-  const catalogueFilters = initCatalogueFilters(() => applyFilters());
+  const colors = grid ? createColorways(projects) : null;
+  const catalogueFilters = initCatalogueFilters(() => applyFilters(), colors);
   const workCount = document.getElementById("work-count");
   const modeToggles = document.querySelectorAll("[data-mode-toggle]");
   const catalogueTitle = document.getElementById("catalogue-title");
@@ -466,7 +471,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   initCommerce({ onChange: renderSavedCollections });
-  if (grid) initWallpaperViewer();
+  if (grid) initWallpaperViewer(colors);
 
   renderSavedCollections();
 
@@ -623,7 +628,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         </button>
         <div class="catalogue-card-copy">
           <h3><a href="project.html?id=${project.id}">${project.title}</a></h3>
-          <p>${theme?.label ?? project.theme} · ${project.mediumLabel} · ${project.location}</p>
+          <p>${[theme?.label ?? project.theme, project.mediumLabel, project.location].filter(Boolean).join(' · ')}</p>
         </div>
         <div class="catalogue-actions">
           <button type="button" class="catalogue-add ${inBasket ? "is-added" : ""}" data-add-design="${project.id}" aria-label="${inBasket ? "Added to cart. Remove" : "Add to cart:"} ${project.title}" aria-pressed="${inBasket}" title="${inBasket ? "Remove from cart" : "Add to cart"}">
@@ -646,6 +651,31 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
     if (isCatalogue) {
+      if (colors.options(project).length) {
+        const host = document.createElement('div');
+        host.className = 'wallpaper-colors';
+        element.querySelector('.catalogue-card-copy').append(host);
+        const select = (next) => {
+          project = next;
+          colors.select(next);
+          const preview = element.querySelector('[data-preview-design]');
+          preview.dataset.previewDesign = next.id;
+          preview.setAttribute('aria-label', 'Open large preview of ' + next.title);
+          const img = preview.querySelector('img');
+          img.src = next.thumbnail || next.cover;
+          img.alt = next.title;
+          const link = element.querySelector('h3 a');
+          link.href = 'project.html?id=' + encodeURIComponent(next.id);
+          link.textContent = next.title;
+          element.querySelector('[data-add-design]').dataset.addDesign = next.id;
+          const details = element.querySelector('[data-download-image]');
+          details.dataset.downloadImage = next.id;
+          details.setAttribute('aria-label', 'View details and request ' + next.title);
+          syncBasketButtons();
+          showColors(host, colors, next, select);
+        };
+        showColors(host, colors, project, select);
+      }
       element.querySelector("[data-add-design]")?.addEventListener("click", () => {
         addProjectToQuote(project);
       });
@@ -662,61 +692,78 @@ document.addEventListener("DOMContentLoaded", async () => {
   const visualSearchStatus = document.getElementById('visual-search-status');
   const visualSearchResults = document.getElementById('visual-search-results');
   const visualSearchGrid = document.getElementById('visual-search-grid');
-  if (visualSearchInput && visualSearchButton && visualSearchStatus && visualSearchResults && visualSearchGrid) {
+  let photoRequest = 0;
+
+  function clearPhotoResults() {
+    photoRequest++;
+    visualSearchGrid?.replaceChildren();
+    if (visualSearchResults) visualSearchResults.hidden = true;
+    if (visualSearchButton) visualSearchButton.disabled = false;
+    if (visualSearchStatus) visualSearchStatus.textContent = 'Search by name or choose a photo to match wallpaper colors and patterns.';
+  }
+
+  function showPhotoResults(ids) {
+    const wallpapers = new Map(projects.filter(p => p.workType === 'wallpaper').map(p => [p.id, p]));
+    const seen = new Set();
+    const matches = ids.map(id => wallpapers.get(id)).filter(p => {
+      if (!p || seen.has(colors.key(p))) return false;
+      seen.add(colors.key(p));
+      return true;
+    }).slice(0, 8);
+    if (!matches.length) {
+      visualSearchStatus.textContent = 'No matching wallpapers are available. Please try another photo.';
+      return;
+    }
+    visualSearchGrid.replaceChildren(...matches.map((project, index) => {
+      const card = renderProjectCard(project);
+      card.classList.add('visual-search-match');
+      const rank = document.createElement('span');
+      rank.className = 'visual-search-rank';
+      rank.textContent = 'Visual match ' + (index + 1);
+      card.querySelector('.catalogue-card-copy').prepend(rank);
+      return card;
+    }));
+    visualSearchResults.hidden = false;
+    visualSearchStatus.textContent = 'Showing ' + matches.length + ' wallpapers with similar colors and patterns.';
+    requestAnimationFrame(() => visualSearchResults.scrollIntoView({ block: 'start' }));
+  }
+
+  if (visualSearchInput && visualSearchButton && visualSearchStatus) {
+    document.getElementById('clear-photo')?.addEventListener('click', clearPhotoResults);
+    searchInput?.addEventListener('input', clearPhotoResults);
+
     visualSearchButton.addEventListener('click', () => visualSearchInput.click());
-    visualSearchInput.addEventListener('change', async () => {
+    visualSearchInput.addEventListener('change', () => {
       const file = visualSearchInput.files?.[0];
       visualSearchInput.value = '';
-      visualSearchGrid.replaceChildren();
-      visualSearchResults.hidden = true;
-      if (!file) return;
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        visualSearchStatus.textContent = 'Please choose a JPEG, PNG, or WebP photo.';
-        return;
-      }
-      if (file.size > 4 * 1024 * 1024) {
-        visualSearchStatus.textContent = 'Please choose a photo smaller than 4 MB.';
-        return;
-      }
-      visualSearchButton.disabled = true;
-      visualSearchStatus.textContent = 'Finding visually similar Studio Viana wallpapers…';
-      try {
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(new Error('This photo could not be read.'));
-          reader.readAsDataURL(file);
-        });
-        const response = await fetchApi('/api/visual-search', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mimeType: file.type, image: String(dataUrl).split(',')[1] || '' }),
-        });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.error || 'Photo search is unavailable. Please try again.');
-        const matches = (payload.results || []).map(match => projects.find(project => project.id === match.id))
-          .filter(project => project?.workType === 'wallpaper');
-        if (!matches.length) {
-          visualSearchStatus.textContent = 'No close matches found. Try a clearer photo with the wall or pattern visible.';
-          return;
-        }
-        matches.forEach((project, index) => {
-          const card = renderProjectCard(project);
-          card.classList.add('visual-search-match');
-          const rank = document.createElement('span');
-          rank.className = 'visual-search-rank';
-          rank.textContent = `Visual match ${index + 1}`;
-          card.querySelector('.catalogue-card-copy')?.prepend(rank);
-          visualSearchGrid.append(card);
-        });
-        visualSearchResults.hidden = false;
-        visualSearchStatus.textContent = `Found ${matches.length} similar design${matches.length === 1 ? '' : 's'} in our wallpaper collection.`;
-      } catch (error) {
-        visualSearchStatus.textContent = error.message || 'Photo search is unavailable. Please try again.';
-      } finally {
-        visualSearchButton.disabled = false;
-      }
+      findWallpaper(file);
     });
+    const bar = visualSearchButton.closest('.studio-searchbar');
+    bar.addEventListener('dragover', event => {
+      if (currentWorkType === 'wallpaper') event.preventDefault();
+    });
+    bar.addEventListener('drop', event => {
+      if (currentWorkType !== 'wallpaper') return;
+      event.preventDefault();
+      findWallpaper(event.dataTransfer.files[0]);
+    });
+    async function findWallpaper(file) {
+      if (!file || currentWorkType !== 'wallpaper') return;
+      clearPhotoResults();
+      const request = photoRequest;
+      visualSearchButton.disabled = true;
+      visualSearchStatus.textContent = 'Comparing wallpaper colors and patterns…';
+      try {
+        const { searchPhoto } = await import('./photo-search.js');
+        const ids = await searchPhoto(file);
+        if (request !== photoRequest || currentWorkType !== 'wallpaper') return;
+        showPhotoResults(ids);
+      } catch (error) {
+        if (request === photoRequest) visualSearchStatus.textContent = error.message || 'Please try a different photo.';
+      } finally {
+        if (request === photoRequest) visualSearchButton.disabled = false;
+      }
+    }
   }
 
   let catalogueList = [];
@@ -730,13 +777,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     loadMore.addEventListener('click', () => renderProjects(catalogueList, catalogueLimit + 24));
   }
 
-  function renderProjects(list, limit = 24) {
+  function renderProjects(matches, limit = 24) {
     if (!grid) {
       return;
     }
 
+    const list = colors.group(matches);
     grid.innerHTML = "";
-    catalogueList = list;
+    catalogueList = matches;
     catalogueLimit = limit;
     loadMore.hidden = list.length <= limit;
     loadMore.textContent = `Load more (${Math.max(0, list.length - limit)} remaining)`;
@@ -769,7 +817,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const cards = list.slice(0, limit).map((project) => renderProjectCard(project));
     cards.forEach((card) => grid.appendChild(card));
 
-    workCount.textContent = `${list.length} ${list.length === 1 ? "piece" : "pieces"}`;
+    workCount.textContent = `${list.length} ${list.length === 1 ? "design" : "designs"}`;
     animateCards(cards);
     renderSavedCollections();
   }
@@ -823,10 +871,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function updateShowcaseSections() {
-    const wallpaperTrack = document.querySelector(".showcase-track.show-wallpaper");
     const threeDTrack = document.querySelector(".showcase-track.show-3d");
 
-    renderShowcaseTrack(wallpaperTrack, currentWorkType === "wallpaper" ? getProjectsByMode("wallpaper").slice(0, 6) : []);
+    // The wallpaper rail is curated in index.html and already has its own mode visibility.
     renderShowcaseTrack(threeDTrack, currentWorkType === "3d" ? getProjectsByMode("3d").slice(0, 12) : []);
   }
 
@@ -870,6 +917,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const permittedMode = mode;
+    if (permittedMode !== currentWorkType && visualSearchButton) clearPhotoResults();
     currentWorkType = permittedMode;
     applyModeClass(permittedMode);
     updateModeContent(permittedMode);
@@ -1372,6 +1420,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   searchInput?.addEventListener("search", () => { clearTimeout(searchPending); applyFilters(); });
   searchInput?.addEventListener("change", () => { clearTimeout(searchPending); applyFilters(); });
   clearBtn?.addEventListener("click", () => {
+    clearPhotoResults();
     catalogueFilters?.clear();
     if (searchInput) {
       searchInput.value = "";

@@ -1,4 +1,5 @@
 import { projects } from "./projects.js";
+import { selectHeroDesigns } from "./hero-designs.js";
 
 const originals = new WeakMap();
 function change(selector, value, active, attribute) {
@@ -31,7 +32,7 @@ export function updateModeContent(mode) {
     change(".page-hero .section-kicker", "STUDIO VIANA / 3D VISUALS", active);
   }
   if (page === "work") {
-    const designs = active ? scenes : projects.filter(project => project.workType === 'wallpaper' && project.heroCover);
+    const designs = active ? scenes : selectHeroDesigns(projects.filter(project => project.heroCover), 4);
     document.querySelectorAll(".hero-slide").forEach((slide, index) => {
       const project = designs[index % designs.length];
       if (!project) return;
